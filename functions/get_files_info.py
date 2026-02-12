@@ -22,5 +22,5 @@ def get_files_info(working_directory, directory="."):
             for file in list_files:
                 print(f"- {file}: file_size={os.path.getsize(target_dir + "/" + file)} bytes, is_dir={os.path.isdir(target_dir + "/" + file)}")
         except:
-            print("Error: Something went wrong.")
+            raise Exception("Error: Something went wrong.")
     print("\n")
