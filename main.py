@@ -1,21 +1,35 @@
-import os
+import os, argparse
 from dotenv import load_dotenv
 from google import genai
+from google.genai import types
 
 load_dotenv()
 
 api_key = os.environ.get("GEMINI_API_KEY")
-if api_key is None:
-    raise RuntimeError
 
 client = genai.Client(api_key=api_key)
-ContentResponse = genai.types.GenerateContentResponse.usage_metadata
+
+parser = argparse.ArgumentParser(description="Chatbot")
+parser.add_argument("user_prompt", type=str, help="User Prompt")
+args = parser.parse_args()
+
+messages = [types.Content(role="user", \
+                          parts=[\
+                              types.Part(text=args.user_prompt)])]
 
 def main():
     response = client.models.generate_content(
-    model='gemini-2.5-flash', contents='Why is Boot.dev such a great place to learn backend development? Use one paragraph maximum.'
-)
+        model="gemini-2.5-flash-lite",
+        contents = messages
+        )
+    
+    if response.usage_metadata is None:
+        raise RuntimeError("Metadata invalid property")
+    metadata = response.usage_metadata
+
     print(response.text)
+    print(f"Prompt tokens: {metadata.prompt_token_count}")
+    print(f"Response tokens: {metadata.candidates_token_count}")
 
 if __name__ == "__main__":
     main()
