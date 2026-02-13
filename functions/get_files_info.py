@@ -20,24 +20,25 @@ def get_files_info(working_directory, directory="."):
     target_dir = os.path.normpath(os.path.join(working_dir_abs, directory))
     valid_target_dir = os.path.commonpath([working_dir_abs, target_dir]) == working_dir_abs
 
-
+    result = ""
 
     if not valid_target_dir:
-        print(f'Error: Cannot list "{directory}" as it is outside the permitted working directory')
+        result += f'Error: Cannot list "{directory}" as it is outside the permitted working directory\n'
     elif not os.path.isdir(target_dir):
-        print(f'Error: "{directory}" is not a directory')
+        result += f'Error: "{directory}" is not a directory\n'
     else:
 
         list_files = os.listdir(target_dir)
         
         if target_dir == working_dir_abs:
-            print("Result for current directory:\n")
+            result += "Result for current directory:\n\n"
         else:
-            print(f"Result for {directory} directory")
+            result += f"Result for {directory} directory\n"
 
         try:
             for file in list_files:
-                print(f"- {file}: file_size={os.path.getsize(target_dir + "/" + file)} bytes, is_dir={os.path.isdir(target_dir + "/" + file)}")
-        except:
-            raise Exception("Error: Something went wrong.")
-    print("\n")
+                result += f"- {file}: file_size={os.path.getsize(os.path.join(target_dir, file))} bytes, is_dir={os.path.isdir(os.path.join(target_dir, file))}\n"
+        except Exception as e:
+            return f"Error: Something went wrong: {e}"
+    
+    return result

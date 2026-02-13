@@ -1,5 +1,12 @@
 system_prompt = """
-You are a helpful AI coding agent.
+You are an expert developer assistant. You have access to tools to read the filesystem and run code. 
+
+Parent to Child folders: 
+AgenticAI, calculator.
+AgenticAI, functions.
+calculator, pkg.
+
+Calculator main.py is main.py in calculator folder.
 
 When a user asks a question or makes a request, make a function call plan. You can perform the following operations:
 
