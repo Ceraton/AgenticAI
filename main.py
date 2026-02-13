@@ -1,7 +1,9 @@
 import os, argparse
+from prompts import system_prompt
 from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+from call_function import available_functions, call_function
 
 load_dotenv()
 
@@ -20,13 +22,32 @@ messages = [types.Content(role="user", \
 
 def main():
     response = client.models.generate_content(
-        model="gemini-2.5-flash-lite",
-        contents = messages
+        model="gemini-2.5-flash",
+        contents = messages,
+        config=types.GenerateContentConfig(
+            tools=[available_functions], system_instruction=system_prompt),
         )
     
-    if response.usage_metadata is None:
-        raise RuntimeError("Metadata invalid property")
+    function_results = []
+
+    if response.function_calls:
+        for function_call in response.function_calls:
+            function_call_result = call_function(function_call, args.verbose)
+            if not function_call_result.parts[0].function_response:
+                raise Exception
+            if not function_call_result.parts[0].function_response.response:
+                raise Exception
+            function_results += function_call_result.parts[0]
+
+            if args.verbose:
+                print(f"-> {function_call_result.parts[0].function_response.response}")
+
     metadata = response.usage_metadata
+
+    if metadata is None:
+        raise RuntimeError("Metadata invalid property")
+    
+    
     if args.verbose:
         print(f"User prompt: {args.user_prompt}")
         print(f"Prompt tokens: {metadata.prompt_token_count}")
