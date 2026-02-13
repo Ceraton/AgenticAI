@@ -6,8 +6,6 @@ AgenticAI, calculator.
 AgenticAI, functions.
 calculator, pkg.
 
-Calculator main.py is main.py in calculator folder.
-
 When a user asks a question or makes a request, make a function call plan. You can perform the following operations:
 
 - List files and directories
